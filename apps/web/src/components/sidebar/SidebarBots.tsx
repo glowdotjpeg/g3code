@@ -5,11 +5,14 @@ import {
   CommandId,
   g3codeBotThreadId,
   ORCHESTRATION_V2_WS_METHODS,
+  resolveProjectProviderInstanceEnabled,
   type EnvironmentId,
   type G3CodeBotProfile,
   type ScopedThreadRef,
 } from "@t3tools/contracts";
 import { createEnvironmentRpcCommand } from "@t3tools/client-runtime/state/runtime";
+import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
+import { resolveNewThreadModelSelection } from "@t3tools/shared/usageLimits";
 import { AsyncResult } from "effect/reactivity";
 import { BotIcon, PencilIcon, PlusIcon } from "lucide-react";
 import { type ChangeEvent, useId, useState } from "react";
@@ -277,13 +280,26 @@ export function SidebarBots({
       if (!readThreadShell(ref)) {
         const project = await openScratchProject(environmentId, gt`Could not open bot`);
         if (!project) return;
-        const selection =
-          config.settings.defaultModelSelection ??
-          resolveProjectDefaultProviderModelSelection(
-            readEnvironmentProviders(environmentId) ?? [],
-            config.settings,
-            project.id,
-          );
+        const settings = config.settings;
+        const providers = readEnvironmentProviders(environmentId) ?? [];
+        const configuredDefault = resolveProjectSettings(settings, project.id, project).settings
+          .defaultModelSelection;
+        const { selection } = resolveNewThreadModelSelection({
+          defaultSelection:
+            configuredDefault &&
+            resolveProjectProviderInstanceEnabled(
+              settings,
+              project.id,
+              configuredDefault.instanceId,
+            )
+              ? configuredDefault
+              : resolveProjectDefaultProviderModelSelection(providers, settings, project.id),
+          fallbackSelection: settings.fallbackModelSelection ?? null,
+          providers,
+          settings,
+          projectId: project.id,
+          now: Date.now(),
+        });
         if (!selection) {
           toastManager.add({ type: "error", title: gt`Connect a provider to open this bot.` });
           return;
