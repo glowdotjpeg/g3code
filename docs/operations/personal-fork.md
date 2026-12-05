@@ -1,11 +1,10 @@
 # G3Code
 
-This fork starts from Maria's complete redesign stack, ending at
-[PR 28845](https://github.com/pingdotgg/t3code/pull/28845), commit
-`534a0f02d0a1ec8b76cb9be5e2ca781c882cb9bf`.
-
-The `g3code` branch holds the personal version. `upstream` points to
-`https://github.com/pingdotgg/t3code.git`; `origin` points to your GitHub fork.
+The `g3code` branch follows [T3 Code main](https://github.com/pingdotgg/t3code/tree/main)
+and adds the isolated desktop profile, history importer, and DeepSeek setup.
+The previous build with Maria's redesign is on
+[`archive/maria-redesign-20261113`](https://github.com/glowdotjpeg/g3code/tree/archive/maria-redesign-20261113).
+`upstream` points to T3 Code and `origin` points to the G3Code fork.
 The upstream update workflow checks every six hours. Clean merges become update
 PRs with checks on the merged tree. Conflicts create or refresh an issue listing
 the affected files. Updates require review and never replace the personal branch.
