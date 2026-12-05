@@ -267,6 +267,7 @@ import {
   useComboboxFilter,
 } from "./ui/combobox";
 import { SidebarContent, SidebarGroup, useSidebarMobile } from "./ui/sidebar";
+import { SidebarBots } from "./sidebar/SidebarBots";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
@@ -3528,6 +3529,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         }
       >
         <SidebarGroup className="flex-1" role="presentation">
+          {!isSearchingThreads && (
+            <SidebarBots activeThread={routeThreadRef} onOpen={navigateToThread} />
+          )}
           {isSearchingThreads ? (
             threadSearchResults.length > 0 ? (
               <DndContext

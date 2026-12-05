@@ -1839,6 +1839,44 @@ it.layer(layerTest)("ThreadSearch.searchThreadsWithOlderSettledRows", (it) => {
 });
 
 it.layer(layerTest)("ThreadSearch.searchThreads", (it) => {
+  it.effect("finds archived titles across projects when requested", () =>
+    Effect.gen(function* () {
+      const projections = yield* ProjectionStore.ProjectionStoreV2;
+      const search = yield* ThreadSearch.ThreadSearch;
+      const activeProject = ProjectId.make("project:bot-active");
+      const archivedProject = ProjectId.make("project:bot-archive");
+      const active = ThreadId.make("thread:bot-active");
+      const archived = ThreadId.make("thread:bot-archive");
+      yield* createProject(activeProject);
+      yield* createProject(archivedProject);
+      yield* projections.apply(thread(active, activeProject, { title: "Albatross planning" }));
+      yield* projections.apply(
+        thread(archived, archivedProject, { title: "Albatross review", archivedAt: at(1) }),
+      );
+
+      const request = { query: "albatross" };
+      const normal = yield* search.searchThreads(request);
+      const historical = yield* search.searchThreads({ ...request, includeArchived: true });
+      const scoped = yield* search.searchThreads({
+        ...request,
+        includeArchived: true,
+        projectId: activeProject,
+      });
+      assert.deepStrictEqual(
+        normal.matches.map(({ threadId }) => threadId),
+        [active],
+      );
+      assert.sameMembers(
+        historical.matches.map(({ threadId }) => threadId),
+        [active, archived],
+      );
+      assert.deepStrictEqual(
+        scoped.matches.map(({ threadId }) => threadId),
+        [active],
+      );
+    }),
+  );
+
   it.effect("keeps room for a message-only thread behind many titled ones", () =>
     Effect.gen(function* () {
       const projections = yield* ProjectionStore.ProjectionStoreV2;

@@ -18,9 +18,9 @@ export const nonPlaceholderMessageCondition = (sql: SqlClient.SqlClient, row = "
   END COLLATE BINARY <> '${ATTACHMENT_ONLY_BOOTSTRAP_PROMPT.replaceAll("'", "''")}'
 `);
 
-const excludedThreadSql = (alias: string) => `
+const excludedThreadSql = (alias: string, includeArchived = false) => `
   ${alias}.deleted_at IS NOT NULL
-  OR ${alias}.archived_at IS NOT NULL
+  ${includeArchived ? "" : `OR ${alias}.archived_at IS NOT NULL`}
   OR (
     json_valid(${alias}.payload_json) IS 1
     AND (
@@ -34,8 +34,11 @@ const excludedThreadSql = (alias: string) => `
 `;
 
 /** Threads eligible for thread search (not archived, deleted, delegated, subagent, side chat, workflow step, or departed). */
-export const searchableThreadCondition = (sql: SqlClient.SqlClient, alias = "threads") =>
-  sql.literal(`NOT (${excludedThreadSql(alias)})`);
+export const searchableThreadCondition = (
+  sql: SqlClient.SqlClient,
+  alias = "threads",
+  includeArchived = false,
+) => sql.literal(`NOT (${excludedThreadSql(alias, includeArchived)})`);
 
 /**
  * Exclude attachment placeholders, generated notices, and non-searchable threads

@@ -36,7 +36,7 @@ import {
   ProviderOptionSelections,
 } from "./model.ts";
 import { ModelSelection } from "./modelSelection.ts";
-import { ProjectScript, type ProjectMutation } from "./project.ts";
+import { ProjectIconOverride, ProjectScript, type ProjectMutation } from "./project.ts";
 import { DEFAULT_RUNTIME_MODE, RuntimeMode } from "./providerPolicy.ts";
 import { BrowserProfile, BrowserProfileId, DEFAULT_BROWSER_PROFILE_ID } from "./browserProfile.ts";
 import {
@@ -1433,7 +1433,36 @@ export const CloudSpeechCredentials = Schema.Struct({
   openrouter: CloudSpeechCredential,
 });
 
+const G3CodeBotId = Schema.String.check(Schema.isPattern(/^[a-f0-9-]{36}$/));
+const G3CodeBotAvatar = Schema.String.check(
+  Schema.isMaxLength(12_000),
+  Schema.isPattern(/^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/),
+);
+export const G3CodeBotProfile = Schema.Struct({
+  id: G3CodeBotId,
+  name: TrimmedNonEmptyString.check(Schema.isMaxLength(64)),
+  icon: ProjectIconOverride,
+  avatar: Schema.NullOr(G3CodeBotAvatar),
+});
+export type G3CodeBotProfile = typeof G3CodeBotProfile.Type;
+
+export function g3codeBotThreadId(botId: string): ThreadId {
+  return ThreadId.make(`g3code-bot:${botId}`);
+}
+
 export const ServerSettings = Schema.Struct({
+  g3codeBots: Schema.Struct({
+    profiles: Schema.Array(
+      G3CodeBotProfile.mapFields(
+        Struct.assign({
+          avatar: ForwardCompatibleNullable(G3CodeBotAvatar).pipe(
+            Schema.withDecodingDefault(Effect.succeed(null)),
+          ),
+        }),
+      ),
+    ),
+    primaryId: Schema.NullOr(G3CodeBotId),
+  }).pipe(Schema.withDecodingDefault(Effect.succeed({ profiles: [], primaryId: null }))),
   // Null means unmigrated; empty is authoritative and must not resurrect cleared preferences.
   favorites: Schema.NullOr(ModelFavorites).pipe(Schema.withDecodingDefault(Effect.succeed(null))),
   providerModelPreferences: Schema.NullOr(ProviderModelPreferences).pipe(
@@ -1896,6 +1925,9 @@ const ModelSelectionPatch = Schema.Struct({
 });
 
 export const ServerSettingsPatch = Schema.Struct({
+  upsertG3CodeBot: Schema.optionalKey(
+    Schema.Struct({ profile: G3CodeBotProfile, makePrimary: Schema.optionalKey(Schema.Boolean) }),
+  ),
   setModelFavorites: Schema.optionalKey(
     Schema.Array(Schema.Struct({ ...ModelFavorite.fields, favorite: Schema.Boolean })),
   ),

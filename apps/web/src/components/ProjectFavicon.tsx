@@ -1,4 +1,5 @@
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
+import type { ProjectIconOverride } from "@t3tools/contracts";
 import {
   getProjectFaviconResourceKey,
   isProjectFaviconFallbackUrl,
@@ -42,43 +43,41 @@ export function ProjectFavicon(input: {
   monogramTitle?: string;
 }) {
   const { project } = input;
-  if (project.projectIcon?.kind === "monogram") {
+  return project.projectIcon ? (
+    <CustomProjectIcon icon={project.projectIcon} className={input.className} />
+  ) : (
+    <AutomaticProjectFavicon {...input} />
+  );
+}
+
+export function CustomProjectIcon({
+  icon,
+  className,
+}: {
+  icon: ProjectIconOverride;
+  className?: string | undefined;
+}) {
+  if (icon.kind === "monogram") {
+    return <ProjectMonogram text={icon.text} color={icon.color} className={className} />;
+  }
+  if (icon.kind === "emoji") {
     return (
-      <ProjectMonogram
-        text={project.projectIcon.text}
-        color={project.projectIcon.color}
-        className={input.className}
-      />
+      <ProjectFaviconFallback className={className} icon={FolderCodeIcon} emoji={icon.emoji} />
     );
   }
-  if (project.projectIcon?.kind === "emoji") {
-    return (
-      <ProjectFaviconFallback
-        className={input.className}
-        icon={FolderCodeIcon}
-        emoji={project.projectIcon.emoji}
-      />
-    );
-  }
-  if (project.projectIcon?.kind === "lucide") {
-    const colorClassName = projectIconColorClassName(project.projectIcon.color);
-    const iconClassName = cn(
-      "inline-flex size-3.5 shrink-0 items-center justify-center",
-      colorClassName,
-      input.className,
-    );
-    return (
-      <span aria-hidden="true" className={iconClassName}>
-        <Suspense fallback={<DynamicProjectIconFallback />}>
-          <LucideProjectIcon
-            name={project.projectIcon.name}
-            className={cn("size-full", colorClassName)}
-          />
-        </Suspense>
-      </span>
-    );
-  }
-  return <AutomaticProjectFavicon {...input} />;
+  const colorClassName = projectIconColorClassName(icon.color);
+  const iconClassName = cn(
+    "inline-flex size-3.5 shrink-0 items-center justify-center",
+    colorClassName,
+    className,
+  );
+  return (
+    <span aria-hidden="true" className={iconClassName}>
+      <Suspense fallback={<DynamicProjectIconFallback />}>
+        <LucideProjectIcon name={icon.name} className={cn("size-full", colorClassName)} />
+      </Suspense>
+    </span>
+  );
 }
 
 function AutomaticProjectFavicon(input: Parameters<typeof ProjectFavicon>[0]) {

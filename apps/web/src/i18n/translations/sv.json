@@ -22587,5 +22587,18 @@
         "other": ["Försökte kontrollera MCP-servrar ", ["count"], " gånger"]
       }
     ]
-  ]
+  ],
+  "786266c224875a57": "Välj en PNG-, JPEG- eller WebP-bild under 10 MB.",
+  "33c1c64b13b7c2ba": "Redigera bot",
+  "2b866eaca681d0bd": "Lägg till bot",
+  "fdb07d6509f37d90": "Bot",
+  "bfae35b4891e0a1e": "Det gick inte att öppna boten",
+  "ae8c40739d812ec7": "Anslut en leverantör för att öppna den här boten.",
+  "03027d58fe8e299a": "Botar",
+  "81db90f1018825dc": "Namnge boten och välj hur den visas ovanför dina projekt.",
+  "3b94d2f786e8ad58": "Ladda upp bild",
+  "b07058a9f472fb31": "Huvudbot",
+  "c16d534a8abe8307": "Gör till huvudbot",
+  "8742386d1cdd43de": "Huvudbot",
+  "99231380acfad1a2": "Lägg till bot"
 }

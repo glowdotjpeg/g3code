@@ -22442,5 +22442,18 @@
         "other": ["Tried to check MCP servers ", ["count"], " times"]
       }
     ]
-  ]
+  ],
+  "786266c224875a57": "Choose a PNG, JPEG, or WebP image under 10 MB.",
+  "33c1c64b13b7c2ba": "Edit bot",
+  "2b866eaca681d0bd": "Add bot",
+  "fdb07d6509f37d90": "Bot",
+  "bfae35b4891e0a1e": "Could not open bot",
+  "ae8c40739d812ec7": "Connect a provider to open this bot.",
+  "03027d58fe8e299a": "Bots",
+  "81db90f1018825dc": "Name your bot and choose how it appears above your projects.",
+  "3b94d2f786e8ad58": "Upload image",
+  "b07058a9f472fb31": "Primary bot",
+  "c16d534a8abe8307": "Make primary",
+  "8742386d1cdd43de": "Primary",
+  "99231380acfad1a2": "Add bot"
 }

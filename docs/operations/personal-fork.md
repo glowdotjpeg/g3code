@@ -99,3 +99,14 @@ Installation and protocol negotiation can be verified without a paid model turn.
 Model execution requires the configured provider's account or API credentials.
 Existing DSH sessions may resume model context without replaying their historical
 transcripts through ACP. Threads created in T3 keep their own persisted transcript.
+
+## Sidebar bots
+
+Select **Add bot** above the projects, name it, and choose an icon or upload a
+PNG, JPEG, or WebP avatar. The first bot is primary. To switch the primary,
+edit another bot and select **Make primary**. Each bot reopens its own chat.
+
+The primary can search across projects, discover archived threads by title,
+and read the threads it finds. It can also use the MCP tools configured for its
+provider and delegate work through T3 Code. Change the provider or model in the
+chat composer. Bot chats start in approval-required mode.

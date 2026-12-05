@@ -22750,5 +22750,18 @@
         "other": ["Tentou verificar os servidores MCP ", ["count"], " vezes"]
       }
     ]
-  ]
+  ],
+  "786266c224875a57": "Escolha uma imagem PNG, JPEG ou WebP com menos de 10 MB.",
+  "33c1c64b13b7c2ba": "Editar bot",
+  "2b866eaca681d0bd": "Adicionar bot",
+  "fdb07d6509f37d90": "Bot",
+  "bfae35b4891e0a1e": "Não foi possível abrir o bot",
+  "ae8c40739d812ec7": "Conecte um provedor para abrir este bot.",
+  "03027d58fe8e299a": "Bots",
+  "81db90f1018825dc": "Dê um nome ao seu bot e escolha como ele aparece acima dos seus projetos.",
+  "3b94d2f786e8ad58": "Enviar imagem",
+  "b07058a9f472fb31": "Bot principal",
+  "c16d534a8abe8307": "Definir como principal",
+  "8742386d1cdd43de": "Principal",
+  "99231380acfad1a2": "Adicionar bot"
 }

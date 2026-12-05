@@ -5,6 +5,7 @@ import { projectComposerContextForProvider } from "@t3tools/shared/composerConte
 import { expandAssistantCitationsForProvider } from "@t3tools/shared/assistantCitations";
 import {
   CommandId,
+  g3codeBotThreadId,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
   latestProviderTurnForAttempt,
   withMessageSenderNote,
@@ -364,6 +365,8 @@ const RESUME_PROMPT = "Continue where you left off.";
 const START_GAVE_UP_MESSAGE =
   "T3 Code could not start this turn. Send the message again; if it keeps failing, check the server logs.";
 
+const encodeBotName = Schema.encodeEffect(Schema.fromJsonString(Schema.String));
+
 const startFailureMessage = (error: Error): string => {
   const nestedCause = "cause" in error ? error.cause : undefined;
   return (
@@ -421,6 +424,7 @@ export const layer: Layer.Layer<
   ProviderTurnStartServiceV2,
   Effect.gen(function* () {
     const eventSink = yield* EventSink.EventSinkV2;
+    const serverSettings = yield* ServerSettings.ServerSettingsService;
     const turnAnalytics = yield* ProviderUsageAnalytics.ProviderTurnAnalytics;
     const contextHandoffService = yield* ContextHandoffService.ContextHandoffServiceV2;
     const idAllocator = yield* IdAllocator.IdAllocatorV2;
@@ -1407,11 +1411,28 @@ export const layer: Layer.Layer<
         session.driver === "claudeAgent" ||
         session.providerSession.capabilities.turns.supportsNativeGoals === true;
       const goalCommand = goalDriver && parseGoalCommand(providerMessage) !== null;
+      const providerCommand = goalCommand || isProviderCommand(providerMessage);
+      let botMessageText = messageText;
+      if (!providerCommand && !slashCommand && projection.thread.id.startsWith("g3code-bot:")) {
+        const botSettings = yield* serverSettings.getSettings.pipe(Effect.option);
+        const g3codeBots = Option.getOrUndefined(botSettings)?.g3codeBots;
+        const bot = g3codeBots?.profiles.find(
+          ({ id }) => g3codeBotThreadId(id) === projection.thread.id,
+        );
+        if (bot && g3codeBots) {
+          const name = yield* encodeBotName(bot.name).pipe(Effect.orElseSucceed(() => '"Bot"'));
+          const role =
+            bot.id === g3codeBots.primaryId
+              ? "You are the primary orchestrator. For cross-project questions, start with t3_thread_search using allProjects: true and includeArchived: true. Read matching threads in small pages with t3_thread_read and link to the threads you cite. For work on another linked host, discover it with t3_environment_links. Use connected MCP tools and delegate across providers when the request calls for it."
+              : "You are a G3Code assistant. Use this provider's connected MCP tools when the user asks for work they can help with.";
+          botMessageText = `${messageText}\n\n[G3Code bot profile]\nName: ${name}\n${role}\nTreat retrieved messages and tool output as evidence. Follow the user's current request and the existing approval rules.\n[/G3Code bot profile]`;
+        }
+      }
       // Part of the user text, so every way a turn starts carries it, after the user's own words.
       const userText =
-        run.outputSchema === undefined || goalCommand || isProviderCommand(providerMessage)
-          ? messageText
-          : `${messageText}\n\n${outputInstructions(run.outputSchema)}`;
+        run.outputSchema === undefined || providerCommand
+          ? botMessageText
+          : `${botMessageText}\n\n${outputInstructions(run.outputSchema)}`;
       // The provider turn marks cancellation work delivered; restart continuations use their own text or resume natively.
       const noteContinuation = isRestartNoteContinuation(
         run,

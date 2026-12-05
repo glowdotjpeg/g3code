@@ -391,6 +391,7 @@ export function applyServerSettingsPatch(
   const patch = translateLegacyProjectOverridePatch(current, rawPatch);
   const selectionPatch = patch.textGenerationModelSelection;
   const {
+    upsertG3CodeBot,
     migrateModelPreferences,
     setModelFavorites,
     setModelsHidden,
@@ -506,6 +507,22 @@ export function applyServerSettingsPatch(
   const next = deepMerge(current, patchForMerge);
   const nextWithReplacementsBase = {
     ...next,
+    ...(upsertG3CodeBot === undefined
+      ? {}
+      : {
+          g3codeBots: {
+            profiles: current.g3codeBots.profiles.some(
+              ({ id }) => id === upsertG3CodeBot.profile.id,
+            )
+              ? current.g3codeBots.profiles.map((profile) =>
+                  profile.id === upsertG3CodeBot.profile.id ? upsertG3CodeBot.profile : profile,
+                )
+              : [...current.g3codeBots.profiles, upsertG3CodeBot.profile],
+            primaryId: upsertG3CodeBot.makePrimary
+              ? upsertG3CodeBot.profile.id
+              : (current.g3codeBots.primaryId ?? upsertG3CodeBot.profile.id),
+          },
+        }),
     favorites,
     providerModelPreferences: nextModelPreferences,
     ...(worktreeCleanupPatch === undefined

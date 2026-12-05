@@ -22845,5 +22845,18 @@
         "other": ["Tentative de vérification des serveurs MCP ", ["count"], " fois"]
       }
     ]
-  ]
+  ],
+  "786266c224875a57": "Choisissez une image PNG, JPEG ou WebP de moins de 10 Mo.",
+  "33c1c64b13b7c2ba": "Modifier le bot",
+  "2b866eaca681d0bd": "Ajouter un bot",
+  "fdb07d6509f37d90": "Bot",
+  "bfae35b4891e0a1e": "Impossible d’ouvrir le bot",
+  "ae8c40739d812ec7": "Connectez un fournisseur pour ouvrir ce bot.",
+  "03027d58fe8e299a": "Bots",
+  "81db90f1018825dc": "Nommez votre bot et choisissez son apparence au-dessus de vos projets.",
+  "3b94d2f786e8ad58": "Importer une image",
+  "b07058a9f472fb31": "Bot principal",
+  "c16d534a8abe8307": "Définir comme principal",
+  "8742386d1cdd43de": "Principal",
+  "99231380acfad1a2": "Ajouter un bot"
 }

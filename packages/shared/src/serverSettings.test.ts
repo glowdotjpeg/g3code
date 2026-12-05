@@ -33,6 +33,30 @@ const decodeServerSettingsPatch = Schema.decodeUnknownSync(ServerSettingsPatch);
 
 const FOLDED_SERVER_SETTINGS = { ...DEFAULT_SERVER_SETTINGS, projectSettingsFolded: true };
 
+it("preserves both bot profiles while switching the primary and replaying a save", () => {
+  const first = {
+    id: "00000000-0000-4000-8000-000000000001",
+    name: "Atlas",
+    icon: { kind: "lucide", name: "bot", color: "blue" } as const,
+    avatar: null,
+  };
+  const second = { ...first, id: "00000000-0000-4000-8000-000000000002", name: "Scout" };
+  const initial = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
+    upsertG3CodeBot: { profile: first },
+  });
+  expect(initial.g3codeBots.primaryId).toBe(first.id);
+  const promoted = applyServerSettingsPatch(initial, {
+    upsertG3CodeBot: { profile: second, makePrimary: true },
+  });
+  const renamed = { ...first, name: "Coordinator" };
+  const patch = { upsertG3CodeBot: { profile: renamed } } as const;
+  const updated = applyServerSettingsPatch(promoted, patch);
+  expect(applyServerSettingsPatch(updated, patch).g3codeBots).toEqual({
+    profiles: [renamed, second],
+    primaryId: second.id,
+  });
+});
+
 describe("fallbackTextGenerationModelSelection", () => {
   it("uses Big Pickle when only OpenCode is enabled", () => {
     expect(

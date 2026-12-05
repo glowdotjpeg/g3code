@@ -22802,5 +22802,18 @@
         "other": ["Versucht, MCP-Server ", ["count"], "-mal zu prüfen"]
       }
     ]
-  ]
+  ],
+  "786266c224875a57": "Wähle ein PNG-, JPEG- oder WebP-Bild unter 10 MB.",
+  "33c1c64b13b7c2ba": "Bot bearbeiten",
+  "2b866eaca681d0bd": "Bot hinzufügen",
+  "fdb07d6509f37d90": "Bot",
+  "bfae35b4891e0a1e": "Bot konnte nicht geöffnet werden",
+  "ae8c40739d812ec7": "Verbinde einen Anbieter, um diesen Bot zu öffnen.",
+  "03027d58fe8e299a": "Bots",
+  "81db90f1018825dc": "Gib deinem Bot einen Namen und lege fest, wie er über deinen Projekten angezeigt wird.",
+  "3b94d2f786e8ad58": "Bild hochladen",
+  "b07058a9f472fb31": "Hauptbot",
+  "c16d534a8abe8307": "Als Hauptbot festlegen",
+  "8742386d1cdd43de": "Hauptbot",
+  "99231380acfad1a2": "Bot hinzufügen"
 }
